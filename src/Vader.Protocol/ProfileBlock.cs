@@ -42,10 +42,10 @@ public sealed partial class ProfileBlock
         ProfileTitle.Write(Bytes, title);
     }
 
-    // Signed stick settings use two's-complement bytes.
+    // A stored byte above 127 reads as 127 - b.
     private static int Signed(byte value)
     {
-        return unchecked((sbyte)value);
+        return value <= 127 ? value : 127 - value;
     }
 
     private static byte InRange(int value, int min, int max)

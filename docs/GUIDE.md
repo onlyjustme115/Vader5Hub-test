@@ -69,10 +69,6 @@ or mouse button again in Vader5 Hub. Standard-button assignments have not yet be
 <a href="../.github/assets/sticks-dark.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../.github/assets/sticks-dark.png"><img src="../.github/assets/sticks-light.png" alt="Sticks and triggers: curves, dead zones and trigger range" width="760"></picture></a>
 
 Each stick has its own curve, range shape and dead zone, and each trigger its own start and end of travel.
-Negative dead zone values add anti-deadzone down to -100; positive values set a normal dead zone. To protect an
-existing custom curve, dead zone controls are disabled until you explicitly replace it with a preset or adjust the
-midpoint. The midpoint slider creates a new two-segment curve; it is not a free-form curve editor. These new
-settings have not yet been verified on a physical controller.
 
 ### Gyro
 

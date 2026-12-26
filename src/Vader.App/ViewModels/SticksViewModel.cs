@@ -46,7 +46,6 @@ public sealed partial class StickCard(Side side, string title, EditorTexts texts
     private const double GraphHeight = 120;
     // Space Station's dead zone range, in percent (ProfileBlock.SetStick).
     private const int MaxDeadzone = 50;
-    private const int MaxAntiDeadzone = 100;
 
     public string Title => title;
 
@@ -58,16 +57,7 @@ public sealed partial class StickCard(Side side, string title, EditorTexts texts
     public partial int Deadzone { get; set; }
 
     [ObservableProperty]
-    public partial int DeadzoneMinimum { get; set; } = -MaxAntiDeadzone;
-
-    [ObservableProperty]
-    public partial int DeadzoneMaximum { get; set; } = MaxDeadzone;
-
-    [ObservableProperty]
     public partial int Edge { get; set; }
-
-    [ObservableProperty]
-    public partial int Midpoint { get; set; }
 
     [ObservableProperty]
     public partial int Shape { get; set; }
@@ -82,12 +72,6 @@ public sealed partial class StickCard(Side side, string title, EditorTexts texts
     [ObservableProperty]
     public partial bool Usable { get; set; }
 
-    [ObservableProperty]
-    public partial bool CanAdjustDeadzone { get; set; }
-
-    [ObservableProperty]
-    public partial bool CanReplaceCurve { get; set; }
-
     internal void Show(ProfileBlock block)
     {
         Usable = !block.StickCentreIsKeyboard(side);
@@ -97,16 +81,11 @@ public sealed partial class StickCard(Side side, string title, EditorTexts texts
             return;
         }
         StickCurve curve = block.StickCurveOf(side);
-        int deadzone = block.StickDeadzone(side);
-        CanReplaceCurve = deadzone is >= -MaxAntiDeadzone and <= MaxDeadzone;
         CurveIndex = curve == StickCurve.Custom ? -1 : (int)curve;
-        CanAdjustDeadzone = CanReplaceCurve && curve != StickCurve.Custom;
-        Note = !CanReplaceCurve ? texts.DeadzoneOutOfRange : CanAdjustDeadzone ? texts.CustomCurveNote : texts.CustomCurve;
-        DeadzoneMinimum = Math.Min(-MaxAntiDeadzone, deadzone);
-        DeadzoneMaximum = Math.Max(MaxDeadzone, deadzone);
-        Deadzone = deadzone;
+        Note = curve == StickCurve.Custom ? texts.CustomCurve : "";
+        // Shown within what SetStick takes (0..50), so the next change on this stick is written, not refused.
+        Deadzone = Math.Clamp(block.StickDeadzone(side), 0, MaxDeadzone);
         Edge = Math.Clamp(block.StickEdge(side), 0, MaxDeadzone);
-        Midpoint = Math.Clamp(block.StickMidpoint(side), 0, StickCurves.FullTravel);
         Shape = block.StickShape(side);
         Points = Plot(block.StickOutput(side));
     }
@@ -122,8 +101,6 @@ public sealed partial class StickCard(Side side, string title, EditorTexts texts
     partial void OnDeadzoneChanged(int value) => change(b => b.SetStick(side, b.StickCurveOf(side), value, Edge));
 
     partial void OnEdgeChanged(int value) => change(b => b.SetStick(side, b.StickCurveOf(side), Deadzone, value));
-
-    partial void OnMidpointChanged(int value) => change(b => b.SetStickMidpoint(side, value, Deadzone, Edge));
 
     partial void OnShapeChanged(int value) => change(b => b.SetStickShape(side, value));
 

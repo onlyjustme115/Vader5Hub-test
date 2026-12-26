@@ -92,62 +92,6 @@ public sealed class EditorTests
     }
 
     [Fact]
-    public void Stick_offset_and_midpoint_are_written_and_shown_after_reload()
-    {
-        var (connection, shell) = Open();
-        shell.Page = ShellPage.Sticks;
-        StickCard stick = shell.Editors.Sticks.LeftStick;
-
-        stick.Deadzone = -10;
-        stick.Midpoint = 80;
-        shell.Page = ShellPage.Overview;
-        shell.Page = ShellPage.Sticks;
-
-        var block = new ProfileBlock(connection.Stored[BlockKind.Profile]);
-        Assert.Equal(-10, block.StickDeadzone(Side.Left));
-        Assert.Equal(80, block.StickMidpoint(Side.Left));
-        Assert.Equal(-10, stick.Deadzone);
-        Assert.Equal(80, stick.Midpoint);
-    }
-
-    [Fact]
-    public void Showing_an_existing_custom_curve_does_not_change_it_and_locks_deadzone_controls()
-    {
-        var (connection, shell) = Open();
-        byte[] stored = connection.Stored[BlockKind.Profile];
-        Convert.FromHexString("03F62808ED267F").CopyTo(stored, 109);
-        Convert.FromHexString("033C454F596776859396000A").CopyTo(stored, 790);
-        byte[] before = (byte[])stored.Clone();
-
-        shell.Page = ShellPage.Sticks;
-
-        Assert.False(shell.Editors.Sticks.LeftStick.CanAdjustDeadzone);
-        Assert.Equal(-10, shell.Editors.Sticks.LeftStick.Deadzone);
-        Assert.Equal(before, connection.Stored[BlockKind.Profile]);
-        Assert.DoesNotContain(connection.Sent, r => r.Kind == RequestKind.WriteBlock);
-    }
-
-    [Fact]
-    public void Out_of_range_stick_offset_is_shown_without_clamping_or_writing()
-    {
-        var (connection, shell) = Open();
-        byte[] stored = connection.Stored[BlockKind.Profile];
-        Convert.FromHexString("0389FE08DF267F").CopyTo(stored, 116);
-        byte[] before = (byte[])stored.Clone();
-
-        shell.Page = ShellPage.Sticks;
-
-        StickCard stick = shell.Editors.Sticks.RightStick;
-        Assert.Equal(-119, stick.Deadzone);
-        Assert.Equal(-119, stick.DeadzoneMinimum);
-        Assert.False(stick.CanAdjustDeadzone);
-        Assert.False(stick.CanReplaceCurve);
-        Assert.Equal(T.Editor.DeadzoneOutOfRange, stick.Note);
-        Assert.Equal(before, connection.Stored[BlockKind.Profile]);
-        Assert.DoesNotContain(connection.Sent, r => r.Kind == RequestKind.WriteBlock);
-    }
-
-    [Fact]
     public void The_vibration_test_says_when_windows_shows_no_xbox_pad()
     {
         var rumble = new FakeRumble(answer: false);
