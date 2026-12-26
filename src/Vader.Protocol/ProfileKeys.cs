@@ -10,6 +10,7 @@ public sealed partial class ProfileBlock
     private const byte KeyItself = 0xFF;
     private const byte FirstNonKey = 0x20;
     private const byte KeyMacro = 0x20;
+    private const byte KeyPc = 0xFE;
     // Turbo when [2] > 0, at 1..30 presses per second.
     private const int TurboMinFrequency = 1;
     private const int TurboMaxFrequency = 30;
@@ -35,6 +36,19 @@ public sealed partial class ProfileBlock
     public bool KeyIsMacro(int key)
     {
         return Bytes[KeyEntry(key)] == KeyMacro;
+    }
+
+    // Space Station uses FE 00 00 for a standard button assigned to a PC key.
+    public void SetKeyPc(int key)
+    {
+        if (!MappingTargets.Contains(key))
+        {
+            throw new ArgumentOutOfRangeException(nameof(key));
+        }
+        int at = KeyEntry(key);
+        Bytes[at] = KeyPc;
+        Bytes[at + 1] = 0;
+        Bytes[at + 2] = 0;
     }
 
     // A frequency of 0 reads as a plain mapping.

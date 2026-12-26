@@ -321,8 +321,12 @@
       "Rapide",
       "Lente"
     ],
-    "CustomCurve": "Une courbe personnalisée de Space Station ; conservée jusqu’à ce que vous en choisissiez une autre.",
+    "CustomCurve": "Courbe personnalisée protégée. Choisissez un préréglage ou modifiez le milieu pour la remplacer ; les zones mortes restent bloquées jusque-là.",
     "Deadzone": "Zone morte",
+    "DeadzoneOffset": "Zone morte / anti-zone morte",
+    "DeadzoneOutOfRange": "Cette valeur dépasse la plage de l'éditeur. Réglez-la dans Space Station pour déverrouiller la modification de la courbe.",
+    "Midpoint": "Milieu de la courbe",
+    "CustomCurveNote": "Le curseur du milieu crée une nouvelle courbe. Les valeurs négatives ajoutent une anti-zone morte.",
     "Edge": "Bord",
     "TriggerLeft": "Gâchette gauche (LT)",
     "TriggerRight": "Gâchette droite (RT)",

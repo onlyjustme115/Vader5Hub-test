@@ -6,6 +6,18 @@ namespace Vader.Tests;
 public class ProfileKeyTests
 {
     [Fact]
+    public void Standard_pc_mapping_matches_the_observed_space_station_marker()
+    {
+        var p = new ProfileBlock(LoggedProfile());
+        p.SetKeyPc(4);
+        Assert.Equal("FE0000", HexOf(p.Bytes.AsSpan(25, 3)));
+        Assert.Null(p.KeyTarget(4));
+        Assert.Throws<ArgumentOutOfRangeException>(() => p.SetKeyPc(18));
+        p.ResetKey(4);
+        Assert.Equal(4, p.KeyTarget(4));
+    }
+
+    [Fact]
     public void Button_mapping_reads_changes_and_restores_only_its_own_entry()
     {
         var original = LoggedProfile();

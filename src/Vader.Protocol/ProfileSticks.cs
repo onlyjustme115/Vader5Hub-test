@@ -18,8 +18,9 @@ public sealed partial class ProfileBlock
     private const int ExtensionSamples = 1;
     private const int ExtensionShape = 10;
     private const int ExtensionEdge = 11;
-    // Space Station's slider range for the centre and edge dead zones, in percent.
+    // The centre can also encode anti-deadzone; the edge has only a positive range here.
     private const int StickDeadzoneMax = 50;
+    private const int StickAntiDeadzoneMax = 100;
     // 127 = the stick goes to Space Station's PC side, so the pad's own output is all dead zone.
     private const byte KeyboardCentre = 127;
     // Shape 0 square, 1 circle.
@@ -46,7 +47,7 @@ public sealed partial class ProfileBlock
     public StickCurve StickCurveOf(Side side)
     {
         int b = StickBlock(side);
-        int centre = Bytes[b + StickCentre];
+        int centre = Math.Max(0, StickDeadzone(side));
         bool endsAtFull = Bytes[b + StickP2X] == StickCurves.CalculatePoint(StickCurves.FullTravel, centre)
             && Bytes[b + StickP2Y] == StickCurves.FullTravel;
         if (!endsAtFull || !IsPresetP1X(Bytes[b + StickP1X], centre))
@@ -62,23 +63,54 @@ public sealed partial class ProfileBlock
         };
     }
 
-    // Written as Space Station writes it: curve points, the 9 samples the pad evaluates, and type Custom once a dead
-    // zone is set. A Custom curve keeps its stored points.
+    // Custom curves may contain coordinates this editor cannot safely recalculate.
     public void SetStick(Side side, StickCurve curve, int deadzone, int edge)
     {
-        Percent(deadzone, StickDeadzoneMax);
+        if (deadzone is < -StickAntiDeadzoneMax or > StickDeadzoneMax)
+        {
+            throw new ArgumentOutOfRangeException(nameof(deadzone));
+        }
         Percent(edge, StickDeadzoneMax);
+        if (curve == StickCurve.Custom)
+        {
+            throw new InvalidOperationException("Choose a preset before changing the dead zone of a custom curve.");
+        }
         int b = StickBlock(side);
         int x = StickExtension(side);
-        var (p1, p2) = curve == StickCurve.Custom ? KeptPoints(side) : WritePresetPoints(b, curve, deadzone);
-        bool plainPreset = curve != StickCurve.Custom && deadzone == 0 && edge == 0;
+        var (p1, p2) = WritePresetPoints(b, curve, deadzone);
+        bool plainPreset = deadzone == 0 && edge == 0;
         byte type = (byte)(plainPreset ? curve : StickCurve.Custom);
         Bytes[b] = type;
         Bytes[x] = type;
-        Bytes[b + StickCentre] = (byte)deadzone;
+        Bytes[b + StickCentre] = unchecked((byte)deadzone);
         StickCurves.Points(deadzone, edge, p1, p2).CopyTo(Bytes, x + ExtensionSamples);
         Bytes[x + ExtensionEdge] = (byte)edge;
     }
+
+    // A user-defined midpoint, with the other point at full travel.
+    public void SetStickMidpoint(Side side, int midpoint, int deadzone, int edge)
+    {
+        InRange(midpoint, 0, StickCurves.FullTravel);
+        if (deadzone is < -StickAntiDeadzoneMax or > StickDeadzoneMax)
+        {
+            throw new ArgumentOutOfRangeException(nameof(deadzone));
+        }
+        Percent(edge, StickDeadzoneMax);
+        int b = StickBlock(side);
+        int x = StickExtension(side);
+        (int X, int Y) p1 = (StickCurves.Mid, midpoint);
+        (int X, int Y) p2 = (StickCurves.FullTravel, StickCurves.FullTravel);
+        Bytes[b] = Bytes[x] = (byte)StickCurve.Custom;
+        Bytes[b + StickCentre] = unchecked((byte)deadzone);
+        Bytes[b + StickP1X] = StickCurves.CalculatePoint(p1.X, Math.Max(0, deadzone));
+        Bytes[b + StickP1Y] = (byte)midpoint;
+        Bytes[b + StickP2X] = StickCurves.CalculatePoint(p2.X, Math.Max(0, deadzone));
+        Bytes[b + StickP2Y] = StickCurves.FullTravel;
+        StickCurves.Points(deadzone, edge, p1, p2).CopyTo(Bytes, x + ExtensionSamples);
+        Bytes[x + ExtensionEdge] = (byte)edge;
+    }
+
+    public int StickMidpoint(Side side) => Bytes[StickBlock(side) + StickP1Y];
 
     // The 9 output samples (0, 12.5 .. 100 % input) the pad evaluates, as output percent.
     public int[] StickOutput(Side side)
@@ -147,23 +179,13 @@ public sealed partial class ProfileBlock
             || p1x == StickCurves.CalculatePoint(StickCurves.FactoryMid, centre);
     }
 
-    private ((int X, int Y) P1, (int X, int Y) P2) KeptPoints(Side side)
-    {
-        if (StickCurveOf(side) != StickCurve.Custom)
-        {
-            throw new ArgumentException("Choose a preset; custom curves are only kept.", nameof(side));
-        }
-        int b = StickBlock(side);
-        return ((Bytes[b + StickP1X], Bytes[b + StickP1Y]), (Bytes[b + StickP2X], Bytes[b + StickP2Y]));
-    }
-
     private ((int X, int Y) P1, (int X, int Y) P2) WritePresetPoints(int b, StickCurve curve, int deadzone)
     {
         var p1 = StickCurves.Preset(curve);
         (int X, int Y) p2 = (StickCurves.FullTravel, StickCurves.FullTravel);
-        Bytes[b + StickP1X] = StickCurves.CalculatePoint(p1.X, deadzone);
+        Bytes[b + StickP1X] = StickCurves.CalculatePoint(p1.X, Math.Max(0, deadzone));
         Bytes[b + StickP1Y] = (byte)p1.Y;
-        Bytes[b + StickP2X] = StickCurves.CalculatePoint(p2.X, deadzone);
+        Bytes[b + StickP2X] = StickCurves.CalculatePoint(p2.X, Math.Max(0, deadzone));
         Bytes[b + StickP2Y] = (byte)p2.Y;
         return (p1, p2);
     }

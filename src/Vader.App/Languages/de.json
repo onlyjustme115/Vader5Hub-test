@@ -321,8 +321,12 @@
       "Schnell",
       "Langsam"
     ],
-    "CustomCurve": "Eine eigene Kurve aus Space Station; bleibt, bis Sie eine andere wählen.",
+    "CustomCurve": "Die eigene Kurve ist geschützt. Wählen Sie eine Vorgabe oder ändern Sie den Mittelpunkt, um sie zu ersetzen; erst dann lassen sich die Totzonen ändern.",
     "Deadzone": "Totzone",
+    "DeadzoneOffset": "Totzone / Anti-Totzone",
+    "DeadzoneOutOfRange": "Dieser Wert liegt außerhalb des Editorbereichs. Stellen Sie ihn in Space Station ein, um die Kurvenbearbeitung zu entsperren.",
+    "Midpoint": "Kurvenmittelpunkt",
+    "CustomCurveNote": "Der Schieberegler erstellt eine neue Kurve. Negative Totzonenwerte aktivieren die Anti-Totzone.",
     "Edge": "Rand",
     "TriggerLeft": "Linker Trigger (LT)",
     "TriggerRight": "Rechter Trigger (RT)",

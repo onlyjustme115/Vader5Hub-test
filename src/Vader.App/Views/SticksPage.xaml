@@ -32,7 +32,7 @@
                 </Border>
               </StackPanel>
             </WrapPanel>
-            <v:RowPanel Margin="0,14,0,0" MinFill="60">
+            <v:RowPanel Margin="0,14,0,0" MinFill="60" IsEnabled="{Binding CanReplaceCurve}">
               <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroup}">
                 <StackPanel Orientation="Horizontal">
                   <RadioButton Style="{StaticResource Segment}" Content="{Binding DataContext.Texts.Curves[0], RelativeSource={RelativeSource AncestorType=ItemsControl}}"
@@ -45,12 +45,17 @@
               </Border>
               <TextBlock Text="{Binding DataContext.Texts.Curve, RelativeSource={RelativeSource AncestorType=ItemsControl}}" VerticalAlignment="Center" />
             </v:RowPanel>
-            <DockPanel Margin="0,14,0,0">
+            <DockPanel Margin="0,14,0,0" IsEnabled="{Binding CanAdjustDeadzone}">
               <TextBlock DockPanel.Dock="Right" Text="{Binding Deadzone, StringFormat={}{0} %}" Style="{StaticResource Value}" />
-              <TextBlock DockPanel.Dock="Left" Text="{Binding DataContext.Texts.Deadzone, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Width="120" VerticalAlignment="Center" />
-              <Slider Maximum="50" Value="{Binding Deadzone}" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" />
+              <TextBlock DockPanel.Dock="Left" Text="{Binding DataContext.Texts.DeadzoneOffset, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Width="150" TextWrapping="Wrap" VerticalAlignment="Center" />
+              <Slider Minimum="{Binding DeadzoneMinimum}" Maximum="{Binding DeadzoneMaximum}" Value="{Binding Deadzone}" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" />
             </DockPanel>
-            <DockPanel Margin="0,8,0,0">
+            <DockPanel Margin="0,8,0,0" IsEnabled="{Binding CanReplaceCurve}">
+              <TextBlock DockPanel.Dock="Right" Text="{Binding Midpoint}" Style="{StaticResource Value}" />
+              <TextBlock DockPanel.Dock="Left" Text="{Binding DataContext.Texts.Midpoint, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Width="150" TextWrapping="Wrap" VerticalAlignment="Center" />
+              <Slider Maximum="127" Value="{Binding Midpoint}" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" />
+            </DockPanel>
+            <DockPanel Margin="0,8,0,0" IsEnabled="{Binding CanAdjustDeadzone}">
               <TextBlock DockPanel.Dock="Right" Text="{Binding Edge, StringFormat={}{0} %}" Style="{StaticResource Value}" />
               <TextBlock DockPanel.Dock="Left" Text="{Binding DataContext.Texts.Edge, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Width="120" VerticalAlignment="Center" />
               <Slider Maximum="50" Value="{Binding Edge}" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" />

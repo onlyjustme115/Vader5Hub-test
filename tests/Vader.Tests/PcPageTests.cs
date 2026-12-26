@@ -72,7 +72,61 @@ public sealed class PcPageTests
 
         Assert.True(shell.Editors.Buttons.Paddles.Single(r => r.Name == "M2").IsMouse);
         Assert.True(shell.Editors.Buttons.Paddles.Single(r => r.Name == "M1").IsMacro);
-        Assert.Equal(2, shell.Editors.Buttons.Standard.Single(r => r.Name == "A").Kinds.Count);
+        Assert.Equal(4, shell.Editors.Buttons.Standard.Single(r => r.Name == "A").Kinds.Count);
+    }
+
+    [Fact]
+    public void A_standard_button_can_be_assigned_a_keyboard_key_and_returned_to_pad()
+    {
+        var (connection, shell, store) = Open();
+        KeyRow a = shell.Editors.Buttons.Standard.Single(r => r.Name == "A");
+
+        a.KindIndex = (int)KeyKind.Keyboard;
+        Assert.True(a.Capturing);
+        Assert.Equal(4, new ProfileBlock(connection.Stored[BlockKind.Profile]).KeyTarget(4));
+        a.CaptureCommand.Execute(VkLeftShift);
+
+        Assert.Equal(0xFE, connection.Stored[BlockKind.Profile][25]);
+        Assert.Equal([new PcBinding(4, PcTarget.Key, VkLeftShift)], PcSettings.Parse(store.Stored.ToJson()).Profile(Slot).Bindings);
+        shell.Page = ShellPage.Sticks;
+        shell.Page = ShellPage.Buttons;
+        Assert.True(a.IsKeyboard);
+        a.KindIndex = (int)KeyKind.Pad;
+        Assert.Equal(4, new ProfileBlock(connection.Stored[BlockKind.Profile]).KeyTarget(4));
+        Assert.Empty(store.Stored.Profile(Slot).Bindings);
+    }
+
+    [Fact]
+    public void A_standard_button_can_be_assigned_a_mouse_button()
+    {
+        var (connection, shell, store) = Open();
+        KeyRow a = shell.Editors.Buttons.Standard.Single(r => r.Name == "A");
+        a.KindIndex = (int)KeyKind.Mouse;
+        a.MouseIndex = (int)MouseButton.Right;
+
+        Assert.Equal(0xFE, connection.Stored[BlockKind.Profile][25]);
+        Assert.Equal([new PcBinding(4, PcTarget.Mouse, (int)MouseButton.Right)], store.Stored.Profile(Slot).Bindings);
+        shell.Page = ShellPage.Sticks;
+        shell.Page = ShellPage.Buttons;
+        Assert.True(a.IsMouse);
+    }
+
+    [Fact]
+    public void A_space_station_keyboard_mapping_can_be_reassigned()
+    {
+        var (connection, shell, store) = Open();
+        connection.Stored[BlockKind.Profile][25] = 0xFE;
+        shell.Page = ShellPage.Sticks;
+        shell.Page = ShellPage.Buttons;
+        KeyRow a = shell.Editors.Buttons.Standard.Single(r => r.Name == "A");
+        Assert.False(a.Usable);
+        Assert.Equal(4, a.Kinds.Count);
+
+        a.KindIndex = (int)KeyKind.Keyboard;
+        a.CaptureCommand.Execute(VkLeftShift);
+
+        Assert.Equal(0xFE, connection.Stored[BlockKind.Profile][25]);
+        Assert.Equal([new PcBinding(4, PcTarget.Key, VkLeftShift)], store.Stored.Profile(Slot).Bindings);
     }
 
     private static (FakeConnection, ShellViewModel, MemoryPcStore) Open(MemoryPcStore? store = null)
