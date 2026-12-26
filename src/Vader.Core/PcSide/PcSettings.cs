@@ -96,9 +96,7 @@ public sealed record GyroBias(double X, double Y, double Z, DateTime? At = null)
 // Anything unreadable or out of range falls back to the defaults, so a damaged file never stops the tray.
 public sealed record PcSettings(IReadOnlyList<PcProfile> Profiles, IReadOnlyList<GameRule> Games, bool SwitchForGames, AfterGame AfterGame, GyroBias Bias)
 {
-    // C, Z, M1..M4, LM, RM. XInput has no such buttons, so a key sent from the PC never doubles one the
-    // game also sees.
-    public static IReadOnlyList<int> BindableKeys { get; } = [18, 19, 20, 21, 16, 17, 22, 23];
+    public static IReadOnlyList<int> BindableKeys => ProfileBlock.MappableKeys;
 
     public static PcSettings Default { get; } = new([.. Enumerable.Repeat(PcProfile.Empty, SlotVersions.SlotCount)], [], true, AfterGame.Previous, GyroBias.None);
 

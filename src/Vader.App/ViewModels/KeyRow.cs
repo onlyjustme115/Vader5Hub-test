@@ -19,8 +19,8 @@ public enum KeyKind
 public sealed record KeyRowHost(PcEditor Pc, Func<int?> Slot, Action<int> OpenMacro, Action<int>? DropMacro = null);
 
 // One key. Its kind: the pad's own mapping (index 0 of the target list is the key itself, then Space Station's
-// standard keys), a macro (0x20, edited on the Macros page), or on the extra keys a keyboard key or mouse
-// button sent by the tray (PcSettings.BindableKeys); those reset the pad's mapping so the key sends only itself.
+// standard keys), a macro (0x20, edited on the Macros page), or a keyboard key or mouse button sent by the tray.
+// Standard keys use the pad's PC-mapping marker; extra keys send themselves in the raw report.
 public sealed partial class KeyRow : ObservableObject
 {
     // Space Station's turbo default; the rate list starts from it when turbo is first switched on.
@@ -32,7 +32,7 @@ public sealed partial class KeyRow : ObservableObject
     private readonly KeyRowHost host;
     private bool showing;
 
-    // Keyboard was chosen and no key is bound yet: the pad's mapping is reset, so the row must not fall back to Pad.
+    // Keyboard was chosen and no key is bound yet, so the row must not fall back to Pad.
     private bool choosingKey;
     private int? choosingIn;
 
@@ -144,6 +144,10 @@ public sealed partial class KeyRow : ObservableObject
         if (virtualKey != escape && virtualKey is > 0 and < 256)
         {
             host.Pc.Bind(host.Slot(), key, new PcBinding(key, PcTarget.Key, virtualKey));
+            if (ProfileBlock.MappingTargets.Contains(key))
+            {
+                change(b => b.SetKeyPc(key));
+            }
         }
         ShowPc(host.Pc.Binding(host.Slot(), key));
     }
@@ -233,12 +237,25 @@ public sealed partial class KeyRow : ObservableObject
                 return;
             case KeyKind.Keyboard:
                 host.Pc.Bind(host.Slot(), key, null);
-                change(b => b.ResetKey(key));
+                if (!ProfileBlock.MappingTargets.Contains(key))
+                {
+                    change(b => b.ResetKey(key));
+                }
                 StartCapture();
                 return;
             case KeyKind.Mouse:
-                change(b => b.ResetKey(key));
                 host.Pc.Bind(host.Slot(), key, new PcBinding(key, PcTarget.Mouse, Math.Max(0, MouseIndex)));
+                change(b =>
+                {
+                    if (ProfileBlock.MappingTargets.Contains(key))
+                    {
+                        b.SetKeyPc(key);
+                    }
+                    else
+                    {
+                        b.ResetKey(key);
+                    }
+                });
                 ShowPc(host.Pc.Binding(host.Slot(), key));
                 return;
         }

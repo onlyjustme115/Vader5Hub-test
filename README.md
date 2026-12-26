@@ -41,7 +41,7 @@
 | Feature | What you can do |
 |---|---|
 | **[Steam mode](docs/GUIDE.md#overview-and-steam-mode)** | Steam Input gets the gyro, paddles and extra buttons while Steam runs, and never sees two pads. **Auto**, **Always** or **Never** |
-| **[Buttons](docs/GUIDE.md#buttons)** | Give each paddle and extra button another pad button, turbo, or a keyboard key or mouse button |
+| **[Buttons](docs/GUIDE.md#buttons)** | Give each standard button, paddle or extra button another pad button, turbo, or a keyboard key or mouse button |
 | **[Sticks and triggers](docs/GUIDE.md#sticks-and-triggers)** | Set each stick's curve, range shape and dead zone, and each trigger's travel. Changes reach the pad at once and stay in it, also on other PCs and consoles |
 | **[Gyro](docs/GUIDE.md#gyro)** | Let the gyro drive a stick or the mouse, choose the button that switches it on, and its sensitivity |
 | **[Lighting](docs/GUIDE.md#lighting)** | Pick one of Flydigi's effects, or paint your own and save it on the PC |

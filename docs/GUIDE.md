@@ -19,7 +19,7 @@ alone: keys and mouse on the extra buttons, and a profile per game.
 | **Four profiles** | Switch, rename and back up the pad's profiles, save one to a `.vaderprofile` file and load it again, or reset one to factory settings |
 | **Lighting** | Flydigi's effects, a pattern made from your colours, or ten frames of ten LEDs painted by hand; save your own effects on the PC |
 | **Macros** | Record a macro on the pad or build it step by step, with timing to the millisecond; it plays from the pad itself |
-| **Keys and mouse** | The back paddles and extra buttons can press keyboard keys and mouse buttons, and the gyro or a stick can move the pointer |
+| **Keys and mouse** | Standard buttons, back paddles and extra buttons can press keyboard keys and mouse buttons, and the gyro or a stick can move the pointer |
 | **Profile per game** | A listed game brings its profile to the front when its window does, and the previous one comes back after it |
 | **Controller test** | Every button, both sticks with their roundness, triggers, gyro and accelerometer, live at the pad's full report rate |
 | **Status that explains** | Battery, connection, firmware and what Steam is doing, with a plain-language note and a one-click fix when something needs you |
@@ -59,15 +59,20 @@ lights and vibration; **Play outside Steam** on **Overview** hands the pad back.
 
 <a href="../.github/assets/buttons-dark.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../.github/assets/buttons-dark.png"><img src="../.github/assets/buttons-light.png" alt="Buttons: paddles and extra buttons, with keys and mouse on the PC" width="760"></picture></a>
 
-Each paddle and extra button can stay as it is, act as another pad button, with or without turbo, or press a
-keyboard key or a mouse button. Keys and mouse are sent by the program on the PC, so they work while Vader5 Hub runs
-and outside Steam mode.
+Each standard button, paddle and extra button can act as another pad button, use turbo, or press a keyboard key or
+mouse button. Keyboard and mouse assignments are sent by the tray program on the PC, so they require the updated
+tray program to be running and work outside Steam mode. Space Station's PC bindings are not imported; choose the key
+or mouse button again in Vader5 Hub. Standard-button assignments have not yet been verified on a physical controller.
 
 ### Sticks and triggers
 
 <a href="../.github/assets/sticks-dark.png"><picture><source media="(prefers-color-scheme: dark)" srcset="../.github/assets/sticks-dark.png"><img src="../.github/assets/sticks-light.png" alt="Sticks and triggers: curves, dead zones and trigger range" width="760"></picture></a>
 
 Each stick has its own curve, range shape and dead zone, and each trigger its own start and end of travel.
+Negative dead zone values add anti-deadzone down to -100; positive values set a normal dead zone. To protect an
+existing custom curve, dead zone controls are disabled until you explicitly replace it with a preset or adjust the
+midpoint. The midpoint slider creates a new two-segment curve; it is not a free-form curve editor. These new
+settings have not yet been verified on a physical controller.
 
 ### Gyro
 

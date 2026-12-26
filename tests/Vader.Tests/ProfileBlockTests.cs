@@ -95,10 +95,49 @@ public class ProfileBlockTests
         var custom = factory.Copy();
         custom.Bytes[112] = 80;
         Assert.Equal(StickCurve.Custom, custom.StickCurveOf(Side.Left));
-        Assert.Throws<ArgumentException>(() => factory.Copy().SetStick(Side.Left, StickCurve.Custom, 5, 0));
-        // Only the dead zone and the samples change.
-        custom.SetStick(Side.Left, StickCurve.Custom, 8, 0);
-        Assert.Equal("03083F507F7F7F", HexOf(custom.Bytes.AsSpan(109, 7)));
+        byte[] before = (byte[])custom.Bytes.Clone();
+        Assert.Throws<InvalidOperationException>(() => custom.SetStick(Side.Left, StickCurve.Custom, 8, 0));
+        Assert.Equal(before, custom.Bytes);
+    }
+
+    [Theory]
+    [InlineData(-100)]
+    [InlineData(-50)]
+    [InlineData(-10)]
+    [InlineData(0)]
+    [InlineData(50)]
+    public void Stick_offsets_and_custom_midpoints_round_trip_and_keep_their_samples(int deadzone)
+    {
+        var profile = new ProfileBlock(LoggedProfile());
+        profile.SetStickMidpoint(Side.Left, 80, deadzone, 10);
+        Assert.Equal(deadzone, profile.StickDeadzone(Side.Left));
+        Assert.Equal(unchecked((byte)deadzone), profile.Bytes[110]);
+        Assert.Equal(80, profile.StickMidpoint(Side.Left));
+        Assert.Equal(StickCurve.Custom, profile.StickCurveOf(Side.Left));
+        Assert.Equal(StickCurves.Points(deadzone, 10, (64, 80), (127, 127))
+            .Select(b => (int)b - StickCurves.SampleOffset), profile.StickOutput(Side.Left));
+
+    }
+
+    [Fact]
+    public void Stick_offset_and_midpoint_reject_values_outside_their_ranges()
+    {
+        var profile = new ProfileBlock(LoggedProfile());
+        Assert.Throws<ArgumentOutOfRangeException>(() => profile.SetStick(Side.Left, StickCurve.Default, -101, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => profile.SetStickMidpoint(Side.Left, 128, 0, 0));
+    }
+
+    [Fact]
+    public void A_recorded_custom_curve_with_a_negative_offset_is_preserved()
+    {
+        var profile = new ProfileBlock(LoggedProfile());
+        Convert.FromHexString("03F62808ED267F").CopyTo(profile.Bytes, 109);
+        Convert.FromHexString("033C454F596776859396000A").CopyTo(profile.Bytes, 790);
+        byte[] before = (byte[])profile.Bytes.Clone();
+        Assert.Equal(-10, profile.StickDeadzone(Side.Left));
+        Assert.Equal(StickCurve.Custom, profile.StickCurveOf(Side.Left));
+        Assert.Throws<InvalidOperationException>(() => profile.SetStick(Side.Left, StickCurve.Custom, -100, 10));
+        Assert.Equal(before, profile.Bytes);
     }
 
     [Fact]

@@ -321,8 +321,12 @@
       "Rápida",
       "Lenta"
     ],
-    "CustomCurve": "Una curva personalizada de Space Station; se mantiene hasta que elijas otra.",
+    "CustomCurve": "Curva personalizada protegida. Elige un ajuste o cambia el punto medio para reemplazarla; hasta entonces las zonas muertas están bloqueadas.",
     "Deadzone": "Zona muerta",
+    "DeadzoneOffset": "Zona muerta / antizona muerta",
+    "DeadzoneOutOfRange": "Este valor está fuera del rango del editor. Ajústalo en Space Station para desbloquear la edición de la curva.",
+    "Midpoint": "Punto medio de curva",
+    "CustomCurveNote": "El control del punto medio crea una curva nueva. Los valores negativos añaden antizona muerta.",
     "Edge": "Borde",
     "TriggerLeft": "Gatillo izquierdo (LT)",
     "TriggerRight": "Gatillo derecho (RT)",

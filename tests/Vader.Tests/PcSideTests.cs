@@ -27,14 +27,14 @@ public sealed class PcSideTests
     }
 
     [Fact]
-    public void Bindings_on_keys_xinput_has_and_impossible_codes_are_dropped_when_read()
+    public void Standard_bindings_survive_and_impossible_codes_are_dropped_when_read()
     {
         PcSettings settings = PcSettings.Default.WithProfile(0, new PcProfile(
             [new PcBinding(4, PcTarget.Key, VkShift), new PcBinding(M1, PcTarget.Mouse, 99), new PcBinding(M2, PcTarget.Key, VkShift)], new GyroMouse()));
 
         PcSettings read = PcSettings.Parse(settings.ToJson());
 
-        Assert.Equal([new PcBinding(M2, PcTarget.Key, VkShift)], read.Profile(0).Bindings);
+        Assert.Equal([new PcBinding(4, PcTarget.Key, VkShift), new PcBinding(M2, PcTarget.Key, VkShift)], read.Profile(0).Bindings);
     }
 
     [Fact]
@@ -50,6 +50,20 @@ public sealed class PcSideTests
         input.Feed(At(4, PadButtons.M1));
         input.Use(PcProfile.Empty, GyroBias.None);
         input.Feed(At(6, PadButtons.M2));
+
+        Assert.Equal(["key 16 down", "mouse Right down", "key 16 up", "mouse Right up"], output.Log);
+    }
+
+    [Fact]
+    public void Standard_button_bindings_send_key_and_mouse_transitions()
+    {
+        var output = new FakeOutput();
+        var input = new PcInput(output);
+        input.Use(new PcProfile([new PcBinding(4, PcTarget.Key, VkShift), new PcBinding(5, PcTarget.Mouse, (int)MouseButton.Right)], new GyroMouse()), GyroBias.None);
+
+        input.Feed(At(0, PadButtons.A));
+        input.Feed(At(1, PadButtons.A | PadButtons.B));
+        input.Feed(At(2, PadButtons.None));
 
         Assert.Equal(["key 16 down", "mouse Right down", "key 16 up", "mouse Right up"], output.Log);
     }
